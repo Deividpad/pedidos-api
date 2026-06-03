@@ -6,21 +6,21 @@ import lombok.Data;
 @Data
 public class PedidoRequestDTO {
 
-    @NotBlank
+    @NotBlank(message = "numPedido is required")
     private String numPedido;
 
-    @NotBlank
+    @NotBlank(message = "cantidadPedido is required")
     private String cantidadPedido;
 
-    @NotBlank
+    @NotBlank(message = "codigoEAN is required")
     private String codigoEAN;
 
-    @NotBlank
+    @NotBlank(message = "nombreProducto is required")
     private String nombreProducto;
 
-    @NotBlank
+    @NotBlank(message = "numDocumento is required")
     private String numDocumento;
 
-    @NotBlank
+    @NotBlank(message = "direccion is required")
     private String direccion;
 }

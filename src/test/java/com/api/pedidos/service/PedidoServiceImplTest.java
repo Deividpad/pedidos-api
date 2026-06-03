@@ -4,6 +4,8 @@ import com.api.pedidos.client.AcmeSoapClient;
 import com.api.pedidos.dto.request.EnviarPedidoRequestDTO;
 import com.api.pedidos.dto.request.PedidoRequestDTO;
 import com.api.pedidos.dto.response.EnviarPedidoResponseDTO;
+import com.api.pedidos.exception.BusinessException;
+import com.api.pedidos.exception.ExternalServiceException;
 import com.api.pedidos.mapper.PedidoMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,28 +47,16 @@ class PedidoServiceImplTest {
     }
 
     @Test
-    void shouldReturnEmptyValuesWhenTagsNotExist() {
+    void shouldThrowBusinessExceptionWhenCodigoTagDoesNotExist() {
 
-        when(mapper.buildSoapRequest(any()))
-                .thenReturn("<xml/>");
+        when(mapper.buildSoapRequest(any())).thenReturn("<xml/>");
 
-        when(soapClient.enviar(any()))
-                .thenReturn("<xml></xml>");
+        when(soapClient.enviar(any())).thenReturn("<xml></xml>");
 
-        EnviarPedidoResponseDTO response =
-                service.enviarPedido(buildRequest());
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.enviarPedido(buildRequest()));
 
-        assertNotNull(response);
-
-        assertEquals(
-                "",
-                response.getEnviarPedidoRespuesta()
-                        .getCodigoEnvio());
-
-        assertEquals(
-                "",
-                response.getEnviarPedidoRespuesta()
-                        .getEstado());
+        assertEquals("Tag 'Codigo' not found in XML response", exception.getMessage());
     }
 
 
@@ -87,6 +77,26 @@ class PedidoServiceImplTest {
         verify(mapper).buildSoapRequest(any());
 
         verify(soapClient).enviar(any());
+    }
+
+    @Test
+    void shouldThrowExternalServiceExceptionWhenSoapClientFails() {
+
+        when(mapper.buildSoapRequest(any()))
+                .thenReturn("<xml/>");
+
+        when(soapClient.enviar(any()))
+                .thenThrow(
+                        new RuntimeException("Connection error"));
+
+        ExternalServiceException exception =
+                assertThrows(
+                        ExternalServiceException.class,
+                        () -> service.enviarPedido(buildRequest()));
+
+        assertEquals(
+                "Error consuming ACME external service",
+                exception.getMessage());
     }
 
     private EnviarPedidoRequestDTO buildRequest() {

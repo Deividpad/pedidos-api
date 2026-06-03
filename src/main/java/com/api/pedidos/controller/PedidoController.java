@@ -3,6 +3,7 @@ package com.api.pedidos.controller;
 import com.api.pedidos.dto.request.EnviarPedidoRequestDTO;
 import com.api.pedidos.dto.response.EnviarPedidoResponseDTO;
 import com.api.pedidos.service.PedidoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +20,7 @@ public class PedidoController {
 
     @PostMapping
 
-    public ResponseEntity<EnviarPedidoResponseDTO> enviarPedido(@RequestBody EnviarPedidoRequestDTO request) {
+    public ResponseEntity<EnviarPedidoResponseDTO> enviarPedido(@Valid @RequestBody EnviarPedidoRequestDTO request) {
         return ResponseEntity.ok(pedidoService.enviarPedido(request));
     }
 }
