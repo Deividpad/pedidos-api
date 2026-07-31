@@ -58,6 +58,5 @@ public class GlobalExceptionHandler {
                 new ErrorResponse(LocalDateTime.now(), status.value(),  status.getReasonPhrase(), message, path);
 
         return ResponseEntity.status(status).body(response);
-
     }
 }
